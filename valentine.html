@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Valentines❤️</title>
+<style>
+body {
+  margin:0;
+  font-family:"Georgia", serif;
+  background: radial-gradient(circle at top left, #ffe0e6, #ffb3c6, #ff99c8);
+  overflow-x:hidden;
+  position:relative;
+  background-attachment: fixed;
+}
+
+.container {
+  max-width:480px;
+  margin:auto;
+  padding:30px 22px 80px;
+}
+
+h1{text-align:center;font-size:2rem;margin-bottom:5px;}
+.date{text-align:center;font-size:0.9rem;opacity:0.7;margin-bottom:25px;}
+
+/* Letter cards */
+.letter-card {
+  background: linear-gradient(145deg, #fff0f5, #ffe0e6);
+  padding:28px;
+  border-radius:22px;
+  box-shadow: 0 10px 20px rgba(231,84,128,0.3), 0 0 15px rgba(255, 200, 220,0.3);
+  margin-bottom:25px;
+  opacity:0;
+  transform:translateY(20px);
+  transition:0.6s ease;
+  min-height:60px;
+  font-size:1.05rem;
+  line-height:1.7;
+  position: relative;
+}
+.letter-card::after {
+  content: "❤️";
+  position: absolute;
+  top:10px;
+  right:12px;
+  font-size:1.3rem;
+  opacity:0.5;
+}
+.letter-card.show{
+  opacity:1;
+  transform:translateY(0);
+}
+
+/* Buttons */
+button{
+  margin:25px auto 0;
+  display:block;
+  padding:12px 26px;
+  border-radius:25px;
+  border:none;
+  background: linear-gradient(45deg, #e75480, #ff6aa6);
+  color:white;
+  font-size:1rem;
+  cursor:pointer;
+  box-shadow: 0 4px 10px rgba(231,84,128,0.4);
+  transition: all 0.3s ease;
+}
+button:hover{
+  transform: scale(1.05);
+  box-shadow: 0 6px 15px rgba(231,84,128,0.6);
+}
+
+/* Floating hearts/flowers */
+.floating-heart{
+  position:fixed;
+  bottom:-20px;
+  font-size:18px;
+  opacity:0.4;
+  animation:floatUp 12s linear infinite;
+  z-index:0;
+  pointer-events:none;
+  text-shadow: 0 0 6px rgba(255,255,255,0.8);
+}
+
+@keyframes floatUp{
+  from { transform:translateY(0) rotate(0deg); opacity:0; }
+  to { transform:translateY(-120vh) rotate(360deg); opacity:1; }
+}
+
+/* Countdown */
+#countdownDisplay{
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:2.5rem;
+  color:#e75480;
+  background:rgba(255,192,203,0.3);
+  z-index:20;
+  display:none;
+  font-weight:bold;
+  text-shadow: 0 0 10px #fff;
+}
+
+/* Popups */
+.popup{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.55);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:10;
+}
+.popup-box{
+  background: linear-gradient(145deg, #ffe0e6, #fff0f5);
+  color:#e75480;
+  padding:28px;
+  border-radius:22px;
+  text-align:center;
+  max-width:300px;
+  position:relative;
+  animation:pop 0.4s ease;
+  box-shadow: 0 8px 20px rgba(231,84,128,0.3), 0 0 15px rgba(255,200,220,0.3);
+}
+@keyframes pop{from{transform:scale(0.7);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- Floating hearts/flowers -->
+<script>
+for (let i=0;i<10;i++){
+  let h = document.createElement("div");
+  h.className = "floating-heart";
+  h.innerHTML = Math.random()>0.6 ? "🌸" : "❤️";
+  h.style.left = Math.random()*100+"vw";
+  h.style.animationDuration = (8+Math.random()*6)+"s";
+  h.style.fontSize = (12+Math.random()*10)+"px";
+  document.body.appendChild(h);
+}
+</script>
+
+<div class="container">
+  <h1>Happy Valentine’s Day 💘</h1>
+  <div class="date">February 14</div>
+
+  <div class="letter-card" id="card1"></div>
+  <div class="letter-card" id="card2"></div>
+  <div class="letter-card" id="card3"></div>
+  <div class="letter-card" id="card4"></div>
+  <div class="letter-card" id="card5"></div>
+  <div class="letter-card" id="card6"></div>
+
+  <button id="nextBtn" onclick="showNext()">Tap for Message❤️</button>
+</div>
+
+<div id="countdownDisplay"></div>
+
+<!-- YES/NO Popup -->
+<div class="popup" id="popup">
+  <div class="popup-box" id="popupBox">
+    <h3>Will you be my Valentine? 💍❤️</h3>
+    <button id="yesBtn">Yes 😊</button>
+    <button id="noBtn">No 😭</button>
+  </div>
+</div>
+
+<!-- Step1 YES popup -->
+<div class="popup" id="yesStepPopup">
+  <div class="popup-box" id="yesStepBox">
+    <h3>You said YES! 💖See u and Let's enjoy this day mahal!</h3>
+  </div>
+</div>
+
+<!-- Final celebration popup -->
+<div class="popup" id="finalPopup">
+  <div class="popup-box" id="finalBox">
+    <h3 id="finalMessage"></h3>
+    <button onclick="closeFinal()">❤️ OK ❤️</button>
+  </div>
+</div>
+
+<script>
+// Letter messages
+const messages = [
+  "Hi Mahal, First of all Happy Valentine's Day!❤️",
+  "I don't have money to buy you flowers, so I made this little website instead hehe. It's simple because I only have my phone😭, but it's full of love!❤️",
+  "Thank you for understanding that I don’t have money to buy flowers this Valentine’s. It means so much to me that you’re patient and still love me the same🥹",
+  "I'm so grateful for the way you accept the things I can't give right now. Your trust and support make me want to be better everyday and I promise I'll make it up to you someday.",
+  "You are the only one I love, and no matter what happens, I will choose you even in another life.💖",
+  "And last I wanna ask you one question...❓❓❓"
+];
+
+let step=0;
+const cards = ["card1","card2","card3","card4","card5","card6"];
+const btn=document.getElementById("nextBtn");
+
+// Typewriter
+function typeWriter(text, element, speed=30, callback){
+  let i=0;
+  element.innerHTML="";
+  function type(){
+    if(i<text.length){
+      element.innerHTML+=text.charAt(i);
+      i++;
+      setTimeout(type,speed);
+    } else if(callback){ callback(); }
+  }
+  type();
+}
+
+// Show next letter
+function showNext(){
+  if(step < cards.length){
+    const el = document.getElementById(cards[step]);
+    el.classList.add("show");
+    if(step === cards.length -1){
+      typeWriter(messages[step], el, 30, () => startCountdown(3));
+    } else { typeWriter(messages[step], el, 30); }
+    el.scrollIntoView({behavior:"smooth", block:"center"});
+    step++;
+  }
+}
+
+// Countdown
+function startCountdown(seconds){
+  const countdownEl = document.getElementById("countdownDisplay");
+  countdownEl.style.display = "flex";
+  let count = seconds;
+  countdownEl.innerText = count;
+  const timer = setInterval(()=>{
+    count--;
+    if(count > 0) countdownEl.innerText = count;
+    else{
+      clearInterval(timer);
+      countdownEl.style.display="none";
+      showPopup();
+    }
+  },1000);
+}
+
+// Show popup
+function showPopup(){
+  const popup = document.getElementById("popup");
+  popup.style.display="flex";
+}
+
+// YES button
+const yesBtn = document.getElementById("yesBtn");
+yesBtn.addEventListener("click", () => {
+  document.getElementById("popup").style.display="none";
+  
+  // Step1: show "You said YES!"
+  const yesStep = document.getElementById("yesStepPopup");
+  yesStep.style.display="flex";
+  
+  setTimeout(()=>{
+    yesStep.style.display="none";
+
+    // Step2: show final flowers popup
+    const finalPopup = document.getElementById("finalPopup");
+    const finalMessage = document.getElementById("finalMessage");
+    finalMessage.innerHTML = "Here’s my flowers for you 💐"; 
+    finalPopup.style.display="flex";
+
+    // Celebration floating flowers/hearts
+    const emojis = ["🌸","💐","🌹","🌺","💖"];
+    for(let i=0;i<50;i++){
+      let f = document.createElement("div");
+      f.className = "floating-heart";
+      f.innerHTML = emojis[Math.floor(Math.random()*emojis.length)];
+      f.style.left = Math.random()*100+"vw";
+      f.style.top = Math.random()*100+"vh";
+      f.style.fontSize = (24 + Math.random()*16) + "px";
+      f.style.animationDuration = (4 + Math.random()*3)+"s";
+      f.style.animationName = "floatUp";
+      document.body.appendChild(f);
+      setTimeout(()=>f.remove(),6000);
+    }
+
+  }, 2500); // 2.5s delay between YES message and final flowers
+});
+
+// NO button
+const noBtn = document.getElementById("noBtn");
+noBtn.addEventListener("click", () => {
+  alert("No is not allowed! You can only say YES! ❤️");
+});
+
+// Close final popup
+function closeFinal(){
+  document.getElementById("finalPopup").style.display="none";
+}
+</script>
+</body>
+</html>
+
